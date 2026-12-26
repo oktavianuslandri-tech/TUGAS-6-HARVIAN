@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CBC Studio</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel-2: #1d232d;
+      --border: #303744;
+      --text: #f0f3f6;
+      --muted: #98a2b3;
+      --cyan: #65d6cb;
+      --cyan-dark: #163e3a;
+      --yellow: #ffd166;
+      --red: #ff7b72;
+      color-scheme: dark;
+      font-family: Inter, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        linear-gradient(rgba(101, 214, 203, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(101, 214, 203, 0.025) 1px, transparent 1px),
+        var(--bg);
+      background-size: 24px 24px;
+      color: var(--text);
+    }
+
+    button, input, select { font: inherit; }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 20px;
+      border-right: 1px solid var(--border);
+      background: rgba(22, 27, 34, 0.96);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 34px;
+      font-size: 18px;
+      font-weight: 850;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      color: #07120f;
+      background: var(--cyan);
+      box-shadow: 0 8px 24px rgba(101, 214, 203, 0.16);
+    }
+
+    .profile {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel-2);
+    }
+
+    .profile strong,
+    .profile span {
+      display: block;
+    }
+
+    .profile strong { margin-bottom: 5px; font-size: 13px; }
+    .profile span { color: var(--muted); font-size: 11px; line-height: 1.7; }
+
+    .side-label {
+      margin: 22px 4px 8px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .side-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .side-item.active {
+      color: var(--text);
+      background: #242b35;
+    }
+
+    .main {
+      min-width: 0;
+      padding: 30px clamp(18px, 4vw, 52px) 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 6px 0 0;
+      font-size: clamp(26px, 4vw, 42px);
+      line-height: 1.1;
+      letter-spacing: -1.3px;
+    }
+
+    .mode-chip {
+      flex: 0 0 auto;
+      padding: 9px 12px;
+      border: 1px solid rgba(101, 214, 203, 0.24);
+      border-radius: 999px;
+      color: var(--cyan);
+      background: rgba(101, 214, 203, 0.07);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(290px, 0.82fr) minmax(420px, 1.18fr);
+      gap: 18px;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 56px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.2px;
+    }
+
+    .panel-num {
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: var(--cyan);
+      background: var(--cyan-dark);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .form {
+      display: grid;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+
+    input, select {
+      width: 100%;
+      height: 48px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      background: #0f141a;
+      color: var(--text);
+      padding: 0 12px;
+      transition: 150ms ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(101, 214, 203, 0.09);
+    }
+
+    .format-info {
+      margin: 0;
+      border-left: 2px solid var(--yellow);
+      padding: 8px 10px;
+      color: var(--muted);
+      background: rgba(255, 209, 102, 0.04);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    button {
+      height: 46px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 850;
+      transition: 150ms ease;
+    }
+
+    button:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    #encrypt { color: #091311; background: var(--cyan); }
+    #decrypt { color: #17110a; background: var(--yellow); }
+    #reset {
+      grid-column: 1 / -1;
+      color: var(--muted);
+      border-color: var(--border);
+      background: transparent;
+    }
+
+    .output {
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .output-body {
+      flex: 1;
+      display: grid;
+      align-content: center;
+      gap: 12px;
+      padding: 22px;
+    }
+
+    #message {
+      min-height: 18px;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .result-label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    #result {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      color: var(--cyan);
+      background:
+        linear-gradient(90deg, rgba(101, 214, 203, 0.06), transparent),
+        #0f141a;
+      font-family: Consolas, monospace;
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 850;
+      letter-spacing: 2px;
+      word-break: break-all;
+    }
+
+    .formula {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .formula code { color: var(--text); }
+
+    .steps-panel,
+    .flow-panel {
+      grid-column: 1 / -1;
+      margin-top: 18px;
+    }
+
+    #steps { padding: 16px; overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 10px;
+      text-align: center;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+    }
+
+    th {
+      color: var(--cyan);
+      background: #12171d;
+      font-family: Inter, "Segoe UI", sans-serif;
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    tbody tr:hover { background: rgba(101, 214, 203, 0.035); }
+
+    .flow-panel { overflow: hidden; }
+
+    #flowchart {
+      padding: 20px;
+    }
+
+    .flow-track {
+      display: grid;
+      grid-template-columns: 1fr;
+      justify-items: center;
+      align-items: center;
+      gap: 10px;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 4px 0;
+    }
+
+    .flow-node {
+      width: 100%;
+      min-height: 92px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #1a2028;
+      color: var(--muted);
+      text-align: center;
+      padding: 10px;
+      font-size: 11px;
+    }
+
+    .flow-node strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .flow-node:not(.result)::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -16px;
+      width: 2px;
+      height: 12px;
+      transform: translateX(-50%);
+      background: var(--cyan);
+    }
+
+    .flow-node:not(.result)::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -18px;
+      z-index: 1;
+      transform: translateX(-50%);
+      border-top: 7px solid var(--cyan);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+    }
+
+    .flow-node.start { border-style: dashed; color: var(--cyan); }
+    .flow-node.result { border-color: var(--cyan); background: var(--cyan-dark); }
+    .flow-node.decision {
+      border-color: rgba(255, 209, 102, 0.55);
+      background: rgba(255, 209, 102, 0.06);
+    }
+
+    .flow-arrow {
+      display: none;
+    }
+
+    .flow-label { display: none; }
+
+    .flow-loop {
+      border-top: 1px solid var(--border);
+      margin: 10px 20px 0;
+      padding: 12px 0 16px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        padding: 14px 18px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand { margin-bottom: 12px; }
+      .profile, .side-label, .side-item { display: none; }
+      .workspace { grid-template-columns: 1fr; }
+      .output { min-height: 180px; }
+      .steps-panel, .flow-panel { grid-column: auto; }
+    }
+
+    @media (max-width: 520px) {
+      .main { padding: 20px 12px 32px; }
+      .topbar { align-items: flex-start; }
+      .mode-chip { display: none; }
+      .field-row, .actions { grid-template-columns: 1fr; }
+      #reset { grid-column: auto; }
+      .panel-head { min-height: 50px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">CBC</span>
+        <span>Studio</span>
+      </div>
+
+      <section class="profile" aria-label="Data diri">
+        <strong>Harvian</strong>
+        <span>NIM 524012010</span>
+        <span>Kriptografi</span>
+      </section>
+
+      <div class="side-label">Workspace</div>
+      <div class="side-item active"><span>01</span> Kalkulator CBC</div>
+      <div class="side-item"><span>02</span> Tabel proses</div>
+      <div class="side-item"><span>03</span> Flowchart</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">Cipher Block Chaining</div>
+          <h1>Laboratorium Enkripsi</h1>
+        </div>
+        <div class="mode-chip" id="modeChip">Mode: Biner 4-bit</div>
+      </header>
+
+      <section class="workspace">
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Parameter proses</h2>
+            <span class="panel-num">01</span>
+          </div>
+
+          <div class="form">
+            <div class="field">
+              <label for="preset">Tipe soal</label>
+              <select id="preset">
+                <option value="biner">Soal 1 - Biner 4-bit</option>
+                <option value="hex">Soal 2 - Heksadesimal 2 digit</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="data">Plaintext / Ciphertext</label>
+              <input id="data" value="1100101111001010" maxlength="100" spellcheck="false">
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="iv">IV</label>
+                <input id="iv" value="1010" maxlength="4" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="key">Kunci</label>
+                <input id="key" value="1100" maxlength="4" spellcheck="false">
+              </div>
+            </div>
+
+            <p id="formatInfo" class="format-info">Format: blok biner 4 digit. Contoh: 1100 1011.</p>
+
+            <div class="actions">
+              <button id="encrypt" type="button">Enkripsi</button>
+              <button id="decrypt" type="button">Dekripsi</button>
+              <button id="reset" type="button">Reset parameter</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel output">
+          <div class="panel-head">
+            <h2>Hasil keluaran</h2>
+            <span class="panel-num">02</span>
+          </div>
+
+          <div class="output-body">
+            <div id="message" role="alert"></div>
+            <div class="result-label">Ciphertext / plaintext</div>
+            <div id="result">-</div>
+            <div class="formula">Rumus: <code>C = (P XOR C sebelumnya) XOR Kunci</code></div>
+          </div>
+        </article>
+
+        <article class="panel steps-panel">
+          <div class="panel-head">
+            <h2>Langkah per blok</h2>
+            <span class="panel-num">03</span>
+          </div>
+          <div id="steps"></div>
+        </article>
+
+        <article class="panel flow-panel">
+          <div class="panel-head">
+            <h2>Diagram alur</h2>
+            <span class="panel-num">04</span>
+          </div>
+          <div id="flowchart">
+            <div class="flow-track">
+              <div class="flow-node start"><div><strong>Mulai</strong>Inisialisasi</div></div>
+              <div class="flow-node"><div><strong>Input</strong>Data + IV</div></div>
+              <div class="flow-node"><div><strong>Pecah</strong>Blok data</div></div>
+              <div class="flow-node decision"><div><strong>Cek blok</strong>IV atau cipher lama</div></div>
+              <div class="flow-node"><div><strong>XOR</strong>Data, rantai, kunci</div></div>
+              <div class="flow-node decision"><div><strong>Lanjut?</strong>Proses blok berikutnya</div></div>
+              <div class="flow-node result"><div><strong>Selesai</strong>Hasil akhir</div></div>
+            </div>
+            <div class="flow-loop">Setiap hasil blok menjadi masukan rantai untuk blok berikutnya.</div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const dataInput = document.querySelector("#data");
+    const ivInput = document.querySelector("#iv");
+    const keyInput = document.querySelector("#key");
+    const presetInput = document.querySelector("#preset");
+    const message = document.querySelector("#message");
+    const result = document.querySelector("#result");
+    const steps = document.querySelector("#steps");
+    const formatInfo = document.querySelector("#formatInfo");
+    const flowchart = document.querySelector("#flowchart");
+    const modeChip = document.querySelector("#modeChip");
+
+    function currentMode() {
+      return presetInput.value;
+    }
+
+    function xorHex(a, b) {
+      const value = (parseInt(a, 16) ^ parseInt(b, 16)).toString(16).toUpperCase();
+      return value.padStart(2, "0");
+    }
+
+    function xorBinary(a, b) {
+      return [...a].map((bit, i) => bit === b[i] ? "0" : "1").join("");
+    }
+
+    function xorValues(a, b) {
+      return currentMode() === "hex" ? xorHex(a, b) : xorBinary(a, b);
+    }
+
+    function normalizeHex(value) {
+      return value.replace(/\s+/g, "").toUpperCase();
+    }
+
+    function splitBlocks(value) {
+      const size = currentMode() === "hex" ? 2 : 4;
+      return value.match(new RegExp(`.{1,${size}}`, "g")) || [];
+    }
+
+    function validateValues(value, iv, key, name) {
+      if (currentMode() === "hex") {
+        const normalized = normalizeHex(value);
+        if (!/^[0-9A-Fa-f]+$/.test(normalized)) {
+          throw new Error(`${name} harus berupa heksadesimal (0-9, A-F).`);
+        }
+        if (normalized.length % 2 !== 0) {
+          throw new Error(`${name} harus terdiri dari blok heksadesimal 2 digit.`);
+        }
+        if (!/^[0-9A-Fa-f]{2}$/.test(iv)) {
+          throw new Error("IV harus tepat 2 digit heksadesimal.");
+        }
+        if (!/^[0-9A-Fa-f]{2}$/.test(key)) {
+          throw new Error("Kunci harus tepat 2 digit heksadesimal.");
+        }
+      } else {
+        if (!/^[01]+$/.test(value)) {
+          throw new Error(`${name} harus berupa angka biner 0 dan 1.`);
+        }
+        if (value.length % 4 !== 0) {
+          throw new Error(`${name} harus terdiri dari blok 4-bit.`);
+        }
+        if (!/^[01]{4}$/.test(iv)) {
+          throw new Error("IV harus tepat 4 bit.");
+        }
+        if (!/^[01]{4}$/.test(key)) {
+          throw new Error("Kunci harus tepat 4 bit.");
+        }
+      }
+    }
+
+    function renderRows(rows, headers) {
+      const table = document.createElement("table");
+      const head = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+
+      headers.forEach(header => {
+        const th = document.createElement("th");
+        th.textContent = header;
+        headerRow.appendChild(th);
+      });
+      head.appendChild(headerRow);
+      table.appendChild(head);
+
+      const body = document.createElement("tbody");
+      rows.forEach(row => {
+        const tr = document.createElement("tr");
+        row.forEach(value => {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+      table.appendChild(body);
+      steps.replaceChildren(table);
+    }
+
+    function renderFlowchart(operation, outputs) {
+      const inputLabel = operation === "encrypt" ? "Plaintext" : "Ciphertext";
+      const outputLabel = operation === "encrypt" ? "Ciphertext" : "Plaintext";
+      const resultText = outputs.join(currentMode() === "hex" ? " " : "");
+
+      flowchart.innerHTML =
+        '<div class="flow-track">' +
+          '<div class="flow-node start"><div><strong>Mulai</strong>Input siap</div></div>' +
+          '<div class="flow-node"><div><strong>' + inputLabel + '</strong>' + dataInput.value.trim() + '</div></div>' +
+          '<div class="flow-node"><div><strong>Pecah blok</strong>' + (currentMode() === "hex" ? "2 digit" : "4 bit") + '</div></div>' +
+          '<div class="flow-node decision"><div><strong>Rantai CBC</strong>IV / cipher lama</div></div>' +
+          '<div class="flow-node"><div><strong>Operasi XOR</strong>Termasuk kunci</div></div>' +
+          '<div class="flow-node decision"><div><strong>Blok berikutnya?</strong>Ya / selesai</div></div>' +
+          '<div class="flow-node result"><div><strong>' + outputLabel + '</strong>' + resultText + '</div></div>' +
+        '</div>' +
+        '<div class="flow-loop">' +
+          (operation === "encrypt"
+            ? "Hasil cipher setiap blok dipakai sebagai input rantai blok berikutnya."
+            : "Cipher dibalik dengan kunci lalu dikombinasikan dengan blok cipher sebelumnya.") +
+        '</div>';
+    }
+
+    function resetFlowchart() {
+      flowchart.innerHTML =
+        '<div class="flow-track">' +
+          '<div class="flow-node start"><div><strong>Mulai</strong>Inisialisasi</div></div>' +
+          '<div class="flow-node"><div><strong>Input</strong>Data + IV</div></div>' +
+          '<div class="flow-node"><div><strong>Pecah</strong>Blok data</div></div>' +
+          '<div class="flow-node decision"><div><strong>Cek blok</strong>IV atau cipher lama</div></div>' +
+          '<div class="flow-node"><div><strong>XOR</strong>Data, rantai, kunci</div></div>' +
+          '<div class="flow-node decision"><div><strong>Lanjut?</strong>Proses blok berikutnya</div></div>' +
+          '<div class="flow-node result"><div><strong>Selesai</strong>Hasil akhir</div></div>' +
+        '</div>' +
+        '<div class="flow-loop">Setiap hasil blok menjadi masukan rantai untuk blok berikutnya.</div>';
+    }
+
+    function showError(text) {
+      message.textContent = text;
+      result.textContent = "-";
+      steps.replaceChildren();
+      resetFlowchart();
+    }
+
+    function encrypt() {
+      try {
+        const plaintext = currentMode() === "hex"
+          ? normalizeHex(dataInput.value.trim())
+          : dataInput.value.trim();
+        const iv = currentMode() === "hex"
+          ? ivInput.value.trim().toUpperCase()
+          : ivInput.value.trim();
+        const key = currentMode() === "hex"
+          ? keyInput.value.trim().toUpperCase()
+          : keyInput.value.trim();
+        validateValues(plaintext, iv, key, "Plaintext");
+
+        const cipherBlocks = [];
+        const rows = [];
+        let previous = iv;
+
+        splitBlocks(plaintext).forEach((plainBlock, i) => {
+          const xored = xorValues(plainBlock, previous);
+          const cipherBlock = xorValues(xored, key);
+          cipherBlocks.push(cipherBlock);
+          rows.push([i + 1, plainBlock, previous, xored, key, cipherBlock]);
+          previous = cipherBlock;
+        });
+
+        result.textContent = currentMode() === "hex"
+          ? cipherBlocks.join(" ")
+          : cipherBlocks.join("");
+        renderFlowchart("encrypt", cipherBlocks);
+        renderRows(rows, ["Blok", "P", "C sebelumnya / IV", "P XOR C", "Kunci", "C = (P XOR C) XOR K"]);
+        message.textContent = "";
+      } catch (error) {
+        showError(error.message);
+      }
+    }
+
+    function decrypt() {
+      try {
+        const ciphertext = currentMode() === "hex"
+          ? normalizeHex(dataInput.value.trim())
+          : dataInput.value.trim();
+        const iv = currentMode() === "hex"
+          ? ivInput.value.trim().toUpperCase()
+          : ivInput.value.trim();
+        const key = currentMode() === "hex"
+          ? keyInput.value.trim().toUpperCase()
+          : keyInput.value.trim();
+        validateValues(ciphertext, iv, key, "Ciphertext");
+
+        const plainBlocks = [];
+        const rows = [];
+        let previous = iv;
+
+        splitBlocks(ciphertext).forEach((cipherBlock, i) => {
+          const xored = xorValues(cipherBlock, key);
+          const plainBlock = xorValues(xored, previous);
+          plainBlocks.push(plainBlock);
+          rows.push([i + 1, cipherBlock, key, xored, previous, plainBlock]);
+          previous = cipherBlock;
+        });
+
+        result.textContent = currentMode() === "hex"
+          ? plainBlocks.join(" ")
+          : plainBlocks.join("");
+        renderFlowchart("decrypt", plainBlocks);
+        renderRows(rows, ["Blok", "C", "Kunci", "C XOR K", "C sebelumnya / IV", "P = (C XOR K) XOR C sebelumnya"]);
+        message.textContent = "";
+      } catch (error) {
+        showError(error.message);
+      }
+    }
+
+    presetInput.addEventListener("change", () => {
+      if (currentMode() === "hex") {
+        dataInput.value = "728A6B";
+        ivInput.value = "16";
+        keyInput.value = "3F";
+        ivInput.maxLength = 2;
+        keyInput.maxLength = 2;
+        formatInfo.textContent = "Format: blok heksadesimal 2 digit. Contoh: 72 8A 6B.";
+        modeChip.textContent = "Mode: Hex 2-digit";
+      } else {
+        dataInput.value = "1100101111001010";
+        ivInput.value = "1010";
+        keyInput.value = "1100";
+        ivInput.maxLength = 4;
+        keyInput.maxLength = 4;
+        formatInfo.textContent = "Format: blok biner 4 digit. Contoh: 1100 1011.";
+        modeChip.textContent = "Mode: Biner 4-bit";
+      }
+      result.textContent = "-";
+      message.textContent = "";
+      steps.replaceChildren();
+      resetFlowchart();
+    });
+
+    document.querySelector("#encrypt").addEventListener("click", encrypt);
+    document.querySelector("#decrypt").addEventListener("click", decrypt);
+
+    document.querySelector("#reset").addEventListener("click", () => {
+      presetInput.value = "biner";
+      dataInput.value = "1100101111001010";
+      ivInput.value = "1010";
+      keyInput.value = "1100";
+      ivInput.maxLength = 4;
+      keyInput.maxLength = 4;
+      formatInfo.textContent = "Format: blok biner 4 digit. Contoh: 1100 1011.";
+      modeChip.textContent = "Mode: Biner 4-bit";
+      result.textContent = "-";
+      message.textContent = "";
+      steps.replaceChildren();
+      resetFlowchart();
+    });
+  </script>
+</body>
+</html>
